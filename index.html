@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYE Party — Guest Sign-In</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons for sleek UI -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+  <!-- NYE Background Glow / Sparkle accents -->
+  <div class="ambient-glow"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <span class="nye-subtitle">NEW YEAR'S EVE 2026</span>
+        <h1 class="app-title">NYE CELEBRATION</h1>
+      </div>
+      <div class="header-controls">
+        <button id="toggle-admin-btn" class="btn btn-secondary">
+          <i data-lucide="shield"></i> <span>Admin View</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- STATS BAR -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Guest List</div>
+      </div>
+      <div class="stat-card checked-in-card">
+        <div class="stat-value" id="stat-checked-in">0</div>
+        <div class="stat-label">Checked In</div>
+      </div>
+      <div class="stat-card remaining-card">
+        <div class="stat-value" id="stat-remaining">0</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+      <div class="stat-card vip-card">
+        <div class="stat-value" id="stat-vip">0</div>
+        <div class="stat-label">VIPs Present</div>
+      </div>
+    </section>
+
+    <!-- MAIN SIGN-IN / SEARCH VIEW -->
+    <section id="sign-in-section" class="card">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="guest-search" placeholder="Type guest name to search..." autocomplete="off" autofocus>
+          <button id="clear-search" class="clear-btn" aria-label="Clear search">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="not-checked">Not Checked In</button>
+          <button class="pill" data-filter="checked">Checked In</button>
+          <button class="pill" data-filter="vip"><span class="vip-dot"></span> VIP Only</button>
+        </div>
+      </div>
+
+      <div class="list-header">
+        <div class="results-count" id="results-count">Showing 0 guests</div>
+        <button id="add-walkin-btn" class="btn btn-gold btn-sm">
+          <i data-lucide="user-plus"></i> Add Walk-in
+        </button>
+      </div>
+
+      <div class="guest-list-container">
+        <ul id="guest-list" class="guest-list">
+          <!-- Populated by JavaScript -->
+        </ul>
+        <div id="no-results" class="no-results hidden">
+          <i data-lucide="user-x" class="no-results-icon"></i>
+          <p>No guests found matching that name</p>
+          <button id="add-matching-walkin" class="btn btn-gold">
+            <i data-lucide="user-plus"></i> Add as Walk-in Guest
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL (Hidden by default) -->
+    <section id="admin-section" class="card admin-panel hidden">
+      <div class="admin-header">
+        <div class="admin-title">
+          <i data-lucide="settings"></i>
+          <h2>Host & Admin Dashboard</h2>
+        </div>
+        <button id="close-admin-btn" class="btn btn-icon" aria-label="Close admin">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Import Guests -->
+        <div class="admin-card">
+          <h3><i data-lucide="upload"></i> Import Guest List</h3>
+          <p class="admin-note">Upload a CSV file with headers: <code>First Name, Last Name, VIP (yes/no), Plus Ones</code></p>
+          <div class="file-drop-area" id="drop-area">
+            <i data-lucide="file-text" class="upload-icon"></i>
+            <p>Click or drag CSV here</p>
+            <input type="file" id="csv-file-input" accept=".csv" class="file-input">
+          </div>
+          <button id="load-sample-btn" class="btn btn-secondary btn-sm mt-2">Load Sample Demo List</button>
+        </div>
+
+        <!-- Export & Reset Data -->
+        <div class="admin-card">
+          <h3><i data-lucide="download"></i> Data Actions</h3>
+          <p class="admin-note">Download real-time attendance report or clear current session.</p>
+          <div class="admin-actions-group">
+            <button id="export-csv-btn" class="btn btn-primary w-full mb-2">
+              <i data-lucide="download"></i> Export Attendance CSV
+            </button>
+            <button id="reset-attendance-btn" class="btn btn-secondary w-full mb-2">
+              <i data-lucide="rotate-ccw"></i> Reset All Check-ins
+            </button>
+            <button id="clear-all-data-btn" class="btn btn-danger w-full">
+              <i data-lucide="trash-2"></i> Wipe All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD WALK-IN MODAL -->
+  <div id="walkin-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Walk-In Guest</h2>
+        <button id="close-modal-btn" class="btn-icon"><i data-lucide="x"></i></button>
+      </div>
+      <form id="walkin-form">
+        <div class="form-group">
+          <label for="walkin-first">First Name *</label>
+          <input type="text" id="walkin-first" required placeholder="e.g., Jane">
+        </div>
+        <div class="form-group">
+          <label for="walkin-last">Last Name *</label>
+          <input type="text" id="walkin-last" required placeholder="e.g., Doe">
+        </div>
+        <div class="form-group row">
+          <div class="form-check">
+            <input type="checkbox" id="walkin-vip">
+            <label for="walkin-vip" class="checkbox-label">
+              <i data-lucide="crown" class="gold-text"></i> VIP Guest
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="walkin-checkin" checked>
+            <label for="walkin-checkin">Check in immediately</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="walkin-plus-ones">Plus Ones</label>
+          <input type="number" id="walkin-plus-ones" min="0" value="0">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-walkin-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-gold">Add Guest</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
